@@ -10,7 +10,7 @@ The manager drives 32-bit aligned, full-width FIXED, INCR and WRAP bursts with 4
 
 The active [slave agent](vip/axi_slave.svh) models sparse memory, applies byte strobes, inserts stalls and can return a younger request ahead of an older request with a different ID. It preserves order within an ID. The paired test uses disjoint locations so the completion-based scoreboard has an unambiguous reference.
 
-The supported range is 1–16 beats, with WRAP lengths limited to 2, 4, 8 and 16. Apply reset at startup. Narrow and unaligned transfers, exclusive accesses, user sidebands, mid-burst reset and error-response modeling are outside this profile.
+The supported range is 1–16 beats, with WRAP lengths limited to 2, 4, 8 and 16. Apply reset at startup. Narrow and unaligned transfers, exclusive accesses, user sidebands, mid-burst reset and programmable error responses in the reusable slave are outside this profile.
 
 ```mermaid
 flowchart TD
@@ -50,6 +50,20 @@ The normal run requires four writes, four reads, 22 checked words and zero error
 The [extended regression](example/regression.svh) runs three seeds (17, 101 and 2027). Each seed issues eight directed round trips, 32 randomized legal round trips and two pairs of writes and reads, for 44 writes and 44 reads. Explicit functional coverage counters cross direction, burst kind and length group (1, 2–15, 16). Single-beat WRAP is excluded in each direction, leaving 16 legal bins. Each seed must hit every bin and demonstrate both B and R reordering. These are functional bins for this test plan.
 
 The DMA test connects an independent monitor and the slave agent to a pinned revision of [Pravaha](https://github.com/Nitishkumar-eng/AXI4-Based-Multi-Channel-DMA-Controller). Two channels copy 44 and 68 bytes. The first starts at 0xFF8 and crosses a page boundary. The scoreboard checks source reads and the test compares every destination word with its original pattern.
+
+## Checker validation
+
+The [fault runner](example/check_faults.py) runs seven isolated simulations after the clean tests. Only the example RAM injects faults. Each invocation must produce the intended diagnostic. A timeout fails the regression.
+
+| RAM stimulus | Required result |
+|---|---|
+| Unexpected write or read ID | First fatal report is BID or RID respectively |
+| RLAST asserted early or suppressed | First fatal report is RLAST in each case |
+| SLVERR for each write response | Four BRESP errors, all transactions completed |
+| DECERR for each read beat | 22 RRESP errors, all transactions completed |
+| RDATA changes during a stall | AXI_R_HOLD assertion terminates simulation |
+
+SLVERR and DECERR are valid AXI responses. They violate the example test's expectation that every access succeeds. After building, run `python3 example/check_faults.py` to repeat the seven cases, or `build/obj/Vtop +fault=early_last` to inspect one failure. GitHub Actions retains each log in the simulation-logs artifact.
 
 ## Reuse the agent
 

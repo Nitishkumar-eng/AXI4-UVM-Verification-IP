@@ -38,3 +38,5 @@ done
 build/obj/Vtop +UVM_TESTNAME=dma_test | tee build/dma.log
 check_clean build/dma.log
 grep -F '2 channels, 6 burst pairs, 28 words checked' build/dma.log
+
+python3 example/check_faults.py

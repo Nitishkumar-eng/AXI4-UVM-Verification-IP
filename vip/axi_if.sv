@@ -18,5 +18,6 @@ interface axi_if(input logic clk, input logic rst_n);
   ar_hold: assert property (@(posedge clk) disable iff (!rst_n)
     arvalid && !arready |=> arvalid && $stable({arid,araddr,arlen,arsize,arburst}));
   r_hold: assert property (@(posedge clk) disable iff (!rst_n)
-    rvalid && !rready |=> rvalid && $stable({rid,rdata,rresp,rlast}));
+    rvalid && !rready |=> rvalid && $stable({rid,rdata,rresp,rlast}))
+    else $fatal(1,"AXI_R_HOLD: stalled read payload or VALID changed");
 endinterface
