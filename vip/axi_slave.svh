@@ -23,7 +23,8 @@ class axi_slave_agent extends uvm_agent;
     t.id = writing ? bus.awid : bus.arid;
     t.burst = writing ? bus.awburst : bus.arburst;
     t.beats = int'(writing ? bus.awlen : bus.arlen) + 1;
-    if (!t.supported() || (writing ? bus.awsize : bus.arsize) !== 3'd2)
+    t.size = writing ? bus.awsize : bus.arsize;
+    if (!t.supported())
       `uvm_fatal("PROFILE","Unsupported request to RAM")
     return t;
   endfunction
@@ -36,7 +37,7 @@ class axi_slave_agent extends uvm_agent;
     if (bus.arvalid && bus.arready) pending_r.push_back(capture(0));
     if (bus.wvalid && bus.wready) begin
       t = writes[0];
-      addr = t.address_at(t.received);
+      addr = t.address_at(t.received) & 32'hfffffffc;
       word = mem.exists(addr) ? mem[addr] : 0;
       for (int lane=0; lane<4; lane++)
         if (bus.wstrb[lane]) word[lane*8+:8] = bus.wdata[lane*8+:8];
@@ -75,7 +76,7 @@ class axi_slave_agent extends uvm_agent;
       end
     end
     if (!bus.rvalid && active_r != null) begin
-      addr = active_r.address_at(active_r.received);
+      addr = active_r.address_at(active_r.received) & 32'hfffffffc;
       bus.rvalid = 1;
       bus.rid = active_r.id;
       bus.rdata = mem.exists(addr) ? mem[addr] : 0;

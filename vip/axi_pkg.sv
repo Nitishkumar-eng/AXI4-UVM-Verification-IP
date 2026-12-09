@@ -5,39 +5,58 @@ package axi_pkg;
   class axi_item extends uvm_sequence_item;
     `uvm_object_utils(axi_item)
     bit is_write;
-    bit [3:0] id;
-    bit [1:0] burst = 1;
-    // An optional second request exercises two outstanding transactions.
+    rand bit [3:0] id;
+    rand bit [1:0] burst = 1;
+    rand bit [2:0] size = 2;
+    rand bit [31:0] addr;
+    rand int unsigned beats;
+    rand bit [31:0] pattern;
     axi_item second;
     int unsigned received;
     bit reordered;
-    bit [31:0] addr;
-    int unsigned beats;
-    logic [31:0] data[16];
-    logic [3:0] strb[16];
+    logic [31:0] data[256];
+    logic [3:0] strb[256];
+
+    constraint legal_burst {
+      size inside {[0:2]};
+      burst inside {[0:2]};
+      beats inside {[1:256]};
+      if (burst == 0) beats <= 16;
+      if (burst == 2) beats inside {2,4,8,16};
+      if (burst != 1) (addr & ((32'd1 << size)-1)) == 0;
+      if (burst == 1)
+        ((addr & 32'hfff) >> size) + beats <= (4096 >> size);
+    }
 
     function new(string name="axi_item");
       super.new(name);
     endfunction
 
     function bit supported();
-      if (addr[1:0] != 0 || beats < 1 || beats > 16) return 0;
+      if (size > 2 || beats < 1 || beats > 256) return 0;
+      if (burst != 1 && (addr & ((1 << size)-1)) != 0) return 0;
       case (burst)
-        0: return 1;
-        1: return int'(addr[11:0]) + 4*beats <= 4096;
+        0: return beats <= 16;
+        1: return (int'(addr[11:0]) >> size) + beats <= (4096 >> size);
         2: return beats inside {2,4,8,16};
         default: return 0;
       endcase
     endfunction
 
     function bit [31:0] address_at(int unsigned i);
-      int unsigned mask;
-      mask = 4*beats - 1;
-      case (burst)
-        0: return addr;
-        2: return (addr & ~mask) | ((addr + 4*i) & mask);
-        default: return addr + 4*i;
-      endcase
+      int unsigned mask, step_bytes;
+      step_bytes = 1 << size;
+      mask = step_bytes*beats - 1;
+      if (i == 0 || burst == 0) return addr;
+      if (burst == 2) return (addr & ~mask) | ((addr + step_bytes*i) & mask);
+      return (addr & ~(step_bytes-1)) + step_bytes*i;
+    endfunction
+
+    function bit [3:0] lanes(int unsigned i);
+      int unsigned first_lane, end_lane;
+      first_lane = address_at(i) & 3;
+      end_lane = ((first_lane >> size) + 1) << size;
+      return 4'((1 << end_lane) - (1 << first_lane));
     endfunction
   endclass
 

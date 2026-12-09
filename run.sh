@@ -30,10 +30,12 @@ check_clean() {
 
 for seed in 17 101 2027; do
   log="build/bursts-$seed.log"
-  build/obj/Vtop +UVM_TESTNAME=burst_test "+verilator+seed+$seed" | tee "$log"
+  trace=()
+  if [[ "$seed" == 17 ]]; then trace=(+pairs); fi
+  build/obj/Vtop +UVM_TESTNAME=burst_test "${trace[@]}" "+verilator+seed+$seed" | tee "$log"
   check_clean "$log"
-  grep -F 'cross=16/16' "$log"
-  grep -F '44 writes and 44 reads checked' "$log"
+  grep -F 'cross=18/18' "$log"
+  grep -F '80 writes and 64 reads checked' "$log"
 done
 build/obj/Vtop +UVM_TESTNAME=dma_test | tee build/dma.log
 check_clean build/dma.log

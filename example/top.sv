@@ -43,11 +43,26 @@ module top;
     .m_bready(dma_bus.bready)
   );
 
+  // Capture the two paired-ID examples only. Each row is a rising-edge sample.
+  bit capture_pairs;
+  int unsigned cycle;
+  always @(posedge clk) begin
+    cycle <= cycle + 1;
+    if (pair_bus.awvalid && pair_bus.awaddr == 32'h80003000) capture_pairs <= 1;
+    if ($test$plusargs("pairs") && (capture_pairs ||
+        (pair_bus.awvalid && pair_bus.awaddr == 32'h80003000)))
+      $display("PAIR %0d %b%b%h %b%b %b%b%h %b%b%h %b%b%h",
+               cycle,pair_bus.awvalid,pair_bus.awready,pair_bus.awid,
+               pair_bus.wvalid,pair_bus.wready,pair_bus.bvalid,pair_bus.bready,pair_bus.bid,
+               pair_bus.arvalid,pair_bus.arready,pair_bus.arid,
+               pair_bus.rvalid,pair_bus.rready,pair_bus.rid);
+  end
+
   initial begin
     repeat (4) @(posedge clk);
     @(negedge clk);
     rst_n = 1;
-    #100us;
+    #500us;
     $fatal(1,"AXI test timed out");
   end
 

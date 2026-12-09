@@ -39,7 +39,8 @@ for fault, report_id in (
 for fault, report_id, count in (("write_slverr", "BRESP", 4), ("read_decerr", "RRESP", 22)):
     status, log = simulate(fault)
     reports = re.findall(r"^UVM_ERROR .*?\[([^]]+)\]", log, re.MULTILINE)
-    require(status == 0 and reports == [report_id] * count
+    bins = "B=0100 R=0001" if report_id == "BRESP" else "B=0001 R=1000"
+    require(bins in log and status == 0 and reports == [report_id] * count
             and "writes=4 reads=4 words=22" in log
             and re.search(r"UVM_FATAL\s*:\s*0\s*$", log, re.MULTILINE)
             and re.search(rf"UVM_ERROR\s*:\s*{count}\s*$", log, re.MULTILINE), fault, log)

@@ -13,19 +13,27 @@ package test_pkg;
     endfunction
 
     function void write(axi_item t);
-      int unsigned addr;
+      int unsigned addr, width, base, first_byte, last_byte, span;
+      width = 1 << t.size;
+      span = width*t.beats;
+      base = (t.addr/width)*width;
       if (t.is_write) writes++;
       else reads++;
       for (int i=0; i<t.beats; i++) begin
         if (!t.is_write) checked_words++;
         else if (t.strb[i] != 4'hf) partial_writes++;
+        // Derive the byte window independently of the VIP's bit masks.
+        first_byte = base + i*width;
+        if (t.burst == 0) first_byte = base;
+        if (t.burst == 2 && first_byte/span != base/span) first_byte -= span;
+        last_byte = first_byte + (width-1);
+        if (i == 0) first_byte = t.addr;
         for (int lane=0; lane<4; lane++) begin
-          // Reference arithmetic is independent of the responder's mask logic.
-          addr = t.addr + 4*i;
-          if (t.burst == 0) addr = t.addr;
-          if (t.burst == 2 && addr/(4*t.beats) != t.addr/(4*t.beats))
-            addr -= 4*t.beats;
-          addr += lane;
+          addr = (first_byte/4)*4 + lane;
+          if (addr < first_byte || addr > last_byte) begin
+            if (t.is_write && t.strb[i][lane]) `uvm_error("LANE","Inactive byte enabled")
+            continue;
+          end
           if (t.is_write) begin
             if (t.strb[i][lane]) shadow[addr] = t.data[i][8*lane+:8];
           end else if (!shadow.exists(addr)) begin

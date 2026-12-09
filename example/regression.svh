@@ -1,6 +1,9 @@
 class burst_coverage extends uvm_subscriber #(axi_item);
   `uvm_component_utils(burst_coverage)
-  int unsigned hits[2][3][3];
+  int unsigned hits[2][3][4];
+  bit [15:0] strobes, read_ids, write_ids;
+  bit [2:0] sizes;
+  bit unaligned, maximum;
   int unsigned reordered[2];
 
   function new(string name, uvm_component parent);
@@ -9,7 +12,14 @@ class burst_coverage extends uvm_subscriber #(axi_item);
 
   function void write(axi_item t);
     int length_bin;
-    length_bin = t.beats == 1 ? 0 : (t.beats == 16 ? 2 : 1);
+    length_bin = t.beats == 1 ? 0 : (t.beats < 16 ? 1 : (t.beats == 16 ? 2 : 3));
+    sizes[t.size] = 1;
+    if ((t.addr & ((1 << t.size)-1)) != 0) unaligned = 1;
+    if (t.beats == 256) maximum = 1;
+    if (t.is_write) begin
+      write_ids[t.id] = 1;
+      for (int i=0; i<t.beats; i++) strobes[t.strb[i]] = 1;
+    end else read_ids[t.id] = 1;
     hits[t.is_write][t.burst][length_bin]++;
     if (t.reordered) reordered[t.is_write]++;
   endfunction
@@ -18,12 +28,16 @@ class burst_coverage extends uvm_subscriber #(axi_item);
     int covered;
     covered = 0;
     foreach (hits[d,b,l]) begin
-      if (b == 2 && l == 0) continue;
+      if ((b == 2 && l == 0) || (b != 1 && l == 3)) continue;
       if (hits[d][b][l] > 0) covered++;
     end
-    `uvm_info("COVERAGE",$sformatf("cross=%0d/16 reordered_reads=%0d reordered_writes=%0d",
+    `uvm_info("COVERAGE",$sformatf("cross=%0d/18 reordered_reads=%0d reordered_writes=%0d",
               covered,reordered[0],reordered[1]),UVM_LOW)
-    if (covered != 16 || !reordered[0] || !reordered[1])
+    `uvm_info("ITEM_BINS",$sformatf("strobes=%04h read_ids=%04h write_ids=%04h sizes=%03b unaligned=%b max256=%b",
+              strobes,read_ids,write_ids,sizes,unaligned,maximum),UVM_LOW)
+    if (strobes != '1 || read_ids != '1 || write_ids != '1 || sizes != 7 || !unaligned || !maximum)
+      `uvm_error("BINS","Missing lane, ID, size or boundary bins")
+    if (covered != 18 || !reordered[0] || !reordered[1])
       `uvm_error("COVERAGE","Missing legal cross bins or response reordering")
   endfunction
 endclass
@@ -34,24 +48,25 @@ class burst_sequence extends uvm_sequence #(axi_item);
     super.new(name);
   endfunction
 
-  function axi_item request(bit writing, int kind, int count, int addr, int id);
+  function axi_item request(bit writing, int kind, int count, int addr, int id, int size=2, bit [31:0] pattern=32'h91eac053);
     axi_item t = new("burst");
     t.is_write = writing;
     t.addr = addr;
     t.id = id[3:0];
     t.burst = kind[1:0];
     t.beats = count;
+    t.size = size[2:0];
     for (int i=0; i<count; i++) begin
-      t.data[i] = $urandom();
-      t.strb[i] = 4'hf;
+      t.data[i] = pattern ^ addr ^ (32'h01010101*i);
+      t.strb[i] = t.lanes(i);
     end
     return t;
   endfunction
 
-  task round_trip(int kind, int count, int addr, int id);
+  task round_trip(int kind, int count, int addr, int id, int size=2, bit [31:0] pattern=32'h91eac053);
     axi_item item;
     for (int writing=1; writing>=0; writing--) begin
-      item = request(writing,kind,count,addr,id);
+      item = request(writing,kind,count,addr,id,size,pattern);
       start_item(item);
       finish_item(item);
     end
@@ -59,25 +74,42 @@ class burst_sequence extends uvm_sequence #(axi_item);
 
   task body();
     axi_item pair;
-    int kind, count, addr;
+    axi_item stimulus = new("stimulus");
+    axi_item masked;
     // Force every legal direction x burst x length bin, then vary the layout.
     for (int b=0; b<3; b++) begin
       if (b != 2) round_trip(b,1,'h200,b);
       round_trip(b,4,'h20c,b);
       round_trip(b,16,'h23c,b);
     end
-    // Legal-by-construction randomization. Leave 64 bytes in the page.
+    round_trip(1,256,'hc00,15);
+    round_trip(1,7,'h701,6,0);
+    round_trip(2,8,'h71e,5,1);
+    round_trip(1,5,'h803,8,2);
+    // Initialize each target word before testing partial and zero strobes.
+    for (int id=0; id<16; id++) begin
+      masked = request(1,1,1,'h900 + 4*id,id);
+      start_item(masked);
+      finish_item(masked);
+      masked = request(1,1,1,'h900 + 4*id,id);
+      masked.strb[0] = id[3:0];
+      masked.data[0] = ~masked.data[0];
+      start_item(masked);
+      finish_item(masked);
+      masked = request(0,1,1,'h900 + 4*id,id);
+      start_item(masked);
+      finish_item(masked);
+    end
     repeat (32) begin
-      kind = $urandom_range(2,0);
-      if (kind == 2) count = 1 << $urandom_range(4,1);
-      else count = $urandom_range(16,1);
-      addr = 4*$urandom_range(1008,0);
-      round_trip(kind,count,addr,$urandom_range(15,0));
+      if (!stimulus.randomize() with { beats <= 32; addr[31:12] == 0; })
+        `uvm_fatal("SOLVER","Could not generate a legal AXI transaction")
+      round_trip(stimulus.burst,stimulus.beats,stimulus.addr,stimulus.id,
+                 stimulus.size,stimulus.pattern);
     end
     for (int same_id=0; same_id<2; same_id++) begin
       for (int writing=1; writing>=0; writing--) begin
-        pair = request(writing,1,1,'h300,3);
-        pair.second = request(writing,1,1,'h380,same_id ? 3 : 9);
+        pair = request(writing,1,1,32'h80003000,3);
+        pair.second = request(writing,1,1,32'h80003080,same_id ? 3 : 9);
         start_item(pair);
         finish_item(pair);
       end
@@ -113,10 +145,14 @@ class burst_test extends uvm_test;
     burst_sequence seq = new();
     phase.raise_objection(this);
     seq.start(manager.sequencer);
-    if (sb.reads != 44 || sb.writes != 44 || manager.monitor.peak_reads < 2 ||
+    if (sb.reads != 64 || sb.writes != 80 || manager.monitor.peak_reads < 2 ||
         manager.monitor.peak_writes < 2 || manager.monitor.stalls == 0)
       `uvm_fatal("TRAFFIC","Missing bursts, stalls or outstanding traffic")
-    `uvm_info("TRAFFIC","44 writes and 44 reads checked",UVM_LOW)
+    if (manager.monitor.blocked != 5'b11111 || manager.monitor.accepted != 5'b11111 ||
+        manager.monitor.rd_depth != 3 || manager.monitor.wr_depth != 3 ||
+        manager.monitor.b_types != 1 || manager.monitor.r_types != 1)
+      `uvm_fatal("BUS_BINS","Missing handshake, response or depth coverage")
+    `uvm_info("TRAFFIC","80 writes and 64 reads checked",UVM_LOW)
     phase.drop_objection(this);
   endtask
 endclass
