@@ -4,9 +4,13 @@
 
 A SystemVerilog UVM manager agent for testing memory-mapped AXI4 targets. The example checks a 4 KiB RAM, then repeats the test with deliberately corrupted read data to verify the scoreboard.
 
-## First milestone
+## Supported profile
 
-The active agent issues one transaction at a time using aligned 32-bit INCR bursts of 1–16 beats, fixed implicit ID zero and OKAY responses. It drives AW and W independently and stalls B and R. The interface checks payload stability under backpressure on all five channels. Apply reset at startup. Mid-transaction reset, multiple IDs, narrow transfers, FIXED and WRAP bursts are future work.
+The manager drives 32-bit aligned, full-width FIXED, INCR and WRAP bursts with 4-bit IDs. It can send two requests together using `axi_item.second`. The monitor pairs AW and W in issue order, matches B and R by ID and checks burst lengths, address legality and the 4 KiB rule. Assertions check payload stability on all five channels.
+
+The active [slave agent](vip/axi_slave.svh) models sparse memory, applies byte strobes, inserts stalls and can return a younger request ahead of an older request with a different ID. It preserves order within an ID. The paired test uses disjoint locations so the completion-based scoreboard has an unambiguous reference.
+
+The supported range is 1–16 beats, with WRAP lengths limited to 2, 4, 8 and 16. Apply reset at startup. Narrow and unaligned transfers, exclusive accesses, user sidebands, mid-burst reset and error-response modeling are outside this profile.
 
 ```mermaid
 flowchart TD
@@ -26,6 +30,8 @@ Use Linux with Python 3.12, a C++ compiler, GNU Make and Git. Run these commands
 python -m pip install verilator==5.48.0
 git clone https://github.com/accellera-official/uvm-core.git
 git -C uvm-core checkout 78c06547a2a0a29b3dc9dcafae62b75b2ff61544
+git clone https://github.com/Nitishkumar-eng/AXI4-Based-Multi-Channel-DMA-Controller.git pravaha
+git -C pravaha checkout c6efa974d3121f37a36ffef4c46b13a42e9c3adb
 bash run.sh
 ```
 
@@ -38,6 +44,12 @@ bash run.sh
 | Fault injection | Flipping one bit per read word produces exactly 22 mismatches |
 
 The normal run requires four writes, four reads, 22 checked words and zero errors. The negative run must reach the same totals and detect every injected fault. Inspect `build/smoke.log` and `build/corrupt.log`, also available as CI artifacts.
+
+## Burst and integration tests
+
+The [extended regression](example/regression.svh) runs three seeds (17, 101 and 2027). Each seed issues eight directed round trips, 32 randomized legal round trips and two pairs of writes and reads, for 44 writes and 44 reads. Explicit functional coverage counters cross direction, burst kind and length group (1, 2–15, 16). Single-beat WRAP is excluded in each direction, leaving 16 legal bins. Each seed must hit every bin and demonstrate both B and R reordering. These are functional bins for this test plan.
+
+The DMA test connects an independent monitor and the slave agent to a pinned revision of [Pravaha](https://github.com/Nitishkumar-eng/AXI4-Based-Multi-Channel-DMA-Controller). Two channels copy 44 and 68 bytes. The first starts at 0xFF8 and crosses a page boundary. The scoreboard checks source reads and the test compares every destination word with its original pattern.
 
 ## Reuse the agent
 

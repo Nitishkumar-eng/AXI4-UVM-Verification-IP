@@ -17,6 +17,11 @@ jobs:
           repository: accellera-official/uvm-core
           ref: 78c06547a2a0a29b3dc9dcafae62b75b2ff61544
           path: uvm-core
+      - uses: actions/checkout@v4
+        with:
+          repository: Nitishkumar-eng/AXI4-Based-Multi-Channel-DMA-Controller
+          ref: c6efa974d3121f37a36ffef4c46b13a42e9c3adb
+          path: pravaha
       - run: bash run.sh
       - uses: actions/upload-artifact@v4
         if: always()

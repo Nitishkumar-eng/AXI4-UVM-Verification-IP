@@ -10,6 +10,8 @@ module ram(axi_if bus);
   assign bus.awready = bus.rst_n && !writing && !bus.bvalid && tick[0];
   assign bus.wready = writing && tick[1];
   assign bus.arready = bus.rst_n && !bus.rvalid && tick[0];
+  assign bus.bid = 0;
+  assign bus.rid = 0;
   assign bus.bresp = 0;
   assign bus.rresp = 0;
   assign bus.rlast = read_left == 0;

@@ -2,9 +2,10 @@ class axi_monitor extends uvm_monitor;
   `uvm_component_utils(axi_monitor)
   virtual axi_if bus;
   uvm_analysis_port #(axi_item) observed;
-  axi_item wr, rd;
-  int unsigned nw, nr;
-  bit have_aw, have_last;
+  axi_item addresses[$], payloads[$], responses[$], reads[$];
+  axi_item partial_data;
+  int unsigned peak_reads, peak_writes, stalls;
+
 
   function new(string name, uvm_component parent);
     super.new(name,parent);
@@ -17,79 +18,103 @@ class axi_monitor extends uvm_monitor;
       `uvm_fatal("VIF","Missing AXI interface")
   endfunction
 
-  function void check_address(axi_item item, logic [2:0] size, logic [1:0] burst);
-    if (!item.supported() || size !== 2 || burst !== 1)
-      `uvm_fatal("PROFILE","Expected aligned 32-bit INCR within one 4 KiB page")
+  function axi_item address(bit writing);
+    axi_item item = new("observed");
+    item.is_write = writing;
+    item.id = writing ? bus.awid : bus.arid;
+    item.addr = writing ? bus.awaddr : bus.araddr;
+    item.beats = 1 + int'(writing ? bus.awlen : bus.arlen);
+    item.burst = writing ? bus.awburst : bus.arburst;
+    if (!item.supported() || (writing ? bus.awsize : bus.arsize) !== 3'd2)
+      `uvm_fatal("PROFILE","Unsupported burst, alignment, size or 4 KiB crossing")
+    return item;
+  endfunction
+
+  // Return the oldest request with the observed ID, preserving same-ID order.
+  function int find_request(bit writing, logic [3:0] id);
+    if (writing) begin
+      foreach (responses[i]) if (responses[i].id == id) return i;
+    end else begin
+      foreach (reads[i]) if (reads[i].id == id) return i;
+    end
+    return -1;
   endfunction
 
   task run_phase(uvm_phase phase);
+    int pos;
+    axi_item item, words;
     forever begin
       @(posedge bus.clk);
       if (!bus.rst_n) begin
-        wr = null;
-        rd = null;
-        nw = 0;
-        nr = 0;
-        have_aw = 0;
-        have_last = 0;
+        addresses.delete();
+        payloads.delete();
+        responses.delete();
+        reads.delete();
+        partial_data = null;
         continue;
       end
-      // Responses must follow an earlier accepted request.
-      if (bus.bvalid && !(have_aw && have_last))
-        `uvm_fatal("EARLY_B","BVALID before AW and final W handshakes")
-      if (bus.rvalid && rd == null)
-        `uvm_fatal("EARLY_R","RVALID without a read request")
-      if (bus.bvalid && bus.bready) begin
-        if (bus.bresp !== 0) `uvm_error("BRESP","Expected OKAY")
-        observed.write(wr);
-        wr = null;
-        nw = 0;
-        have_aw = 0;
-        have_last = 0;
-      end
-      if (bus.rvalid && bus.rready) begin
-        if (bus.rresp !== 0) `uvm_error("RRESP","Expected OKAY")
-        rd.data[nr] = bus.rdata;
-        nr++;
-        if (bus.rlast !== (nr == rd.beats))
-          `uvm_fatal("RLAST","Read beat count disagrees with ARLEN")
-        if (bus.rlast) begin
-          observed.write(rd);
-          rd = null;
-          nr = 0;
+      if ((bus.rvalid && !bus.rready) || (bus.bvalid && !bus.bready)) stalls++;
+      if (bus.bvalid) begin
+        pos = find_request(1,bus.bid);
+        if (pos < 0) `uvm_fatal("BID","B response without completed AW and W")
+        if (bus.bready) begin
+          item = responses[pos];
+          responses.delete(pos);
+          item.reordered = pos != 0;
+          if (bus.bresp !== 0) `uvm_error("BRESP","Expected OKAY")
+          observed.write(item);
         end
       end
-      if (bus.awvalid && bus.awready) begin
-        if (have_aw) `uvm_fatal("DEPTH","Multiple outstanding writes")
-        if (wr == null) wr = new("write");
-        wr.is_write = 1;
-        wr.addr = bus.awaddr;
-        wr.beats = int'(bus.awlen)+1;
-        check_address(wr,bus.awsize,bus.awburst);
-        have_aw = 1;
+      if (bus.rvalid) begin
+        pos = find_request(0,bus.rid);
+        if (pos < 0) `uvm_fatal("RID","Read response without AR")
+        if (bus.rready) begin
+          item = reads[pos];
+          item.reordered |= pos != 0;
+          if (bus.rresp !== 0) `uvm_error("RRESP","Expected OKAY")
+          item.data[item.received] = bus.rdata;
+          item.received++;
+          if (bus.rlast !== (item.received == item.beats))
+            `uvm_fatal("RLAST","Read beat count disagrees with ARLEN")
+          if (bus.rlast) begin
+            reads.delete(pos);
+            observed.write(item);
+          end
+        end
       end
+      if (bus.arvalid && bus.arready) reads.push_back(address(0));
+      if (bus.awvalid && bus.awready) addresses.push_back(address(1));
       if (bus.wvalid && bus.wready) begin
-        if (have_last || nw >= 16) `uvm_fatal("EXTRA_W","Unexpected write beat")
-        if (wr == null) wr = new("write");
-        wr.data[nw] = bus.wdata;
-        wr.strb[nw] = bus.wstrb;
-        nw++;
-        have_last = bus.wlast;
+        if (partial_data == null) partial_data = new("words");
+        if (partial_data.received >= 16) `uvm_fatal("WLAST","Excess data")
+        partial_data.data[partial_data.received] = bus.wdata;
+        partial_data.strb[partial_data.received] = bus.wstrb;
+        partial_data.received++;
+        if (bus.wlast) begin
+          payloads.push_back(partial_data);
+          partial_data = null;
+        end
       end
-      if (have_aw && (nw > wr.beats || have_last != (nw == wr.beats)))
-        `uvm_fatal("WLAST","Write beat count disagrees with AWLEN")
-      if (bus.arvalid && bus.arready) begin
-        if (rd != null) `uvm_fatal("DEPTH","Multiple outstanding reads")
-        rd = new("read");
-        rd.addr = bus.araddr;
-        rd.beats = int'(bus.arlen)+1;
-        check_address(rd,bus.arsize,bus.arburst);
+      if (addresses.size() && payloads.size()) begin
+        item = addresses.pop_front();
+        words = payloads.pop_front();
+        if (words.received != item.beats) `uvm_fatal("WLAST","Wrong write length")
+        item.data = words.data;
+        item.strb = words.strb;
+        responses.push_back(item);
       end
+      if (partial_data != null && addresses.size() > 0) begin
+        if (partial_data.received >= addresses[0].beats)
+          `uvm_fatal("WLAST","Missing final write marker")
+      end
+      if (reads.size() > peak_reads) peak_reads = reads.size();
+      if (responses.size() > peak_writes) peak_writes = responses.size();
     end
   endtask
 
   function void check_phase(uvm_phase phase);
-    if (wr != null || rd != null)
-      `uvm_error("PENDING","Simulation ended with an incomplete transaction")
+    if (addresses.size() || payloads.size() || responses.size() ||
+        reads.size() || partial_data != null)
+      `uvm_error("PENDING","Incomplete AXI transaction")
   endfunction
 endclass

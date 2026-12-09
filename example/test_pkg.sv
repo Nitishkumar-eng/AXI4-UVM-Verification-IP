@@ -20,7 +20,12 @@ package test_pkg;
         if (!t.is_write) checked_words++;
         else if (t.strb[i] != 4'hf) partial_writes++;
         for (int lane=0; lane<4; lane++) begin
-          addr = t.addr + 4*i + lane;
+          // Reference arithmetic is independent of the responder's mask logic.
+          addr = t.addr + 4*i;
+          if (t.burst == 0) addr = t.addr;
+          if (t.burst == 2 && addr/(4*t.beats) != t.addr/(4*t.beats))
+            addr -= 4*t.beats;
+          addr += lane;
           if (t.is_write) begin
             if (t.strb[i][lane]) shadow[addr] = t.data[i][8*lane+:8];
           end else if (!shadow.exists(addr)) begin
@@ -96,4 +101,5 @@ package test_pkg;
       phase.drop_objection(this);
     endtask
   endclass
+  `include "regression.svh"
 endpackage
