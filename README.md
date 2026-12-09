@@ -2,15 +2,23 @@
 
 [![AXI4 VIP regression](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/workflows/uvm.yml/badge.svg)](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/workflows/uvm.yml)
 
-A SystemVerilog UVM manager agent for testing memory-mapped AXI4 targets. The example checks a 4 KiB RAM, then repeats the test with deliberately corrupted read data to verify the scoreboard.
+Reusable SystemVerilog UVM agents for driving and monitoring a 32-bit AXI4 bus. The regression checks a RAM, exercises out-of-order responses and connects the slave agent to a two-channel Pravaha DMA configuration.
+
+[Verification plan](docs/verification-plan.md) · [Annotated waveforms](#outstanding-transactions) · [Verified regression](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/runs/48289663522)
 
 ## Supported profile
 
-The manager drives 32-bit aligned, full-width FIXED, INCR and WRAP bursts with 4-bit IDs. It can send two requests together using `axi_item.second`. The monitor pairs AW and W in issue order, matches B and R by ID and checks burst lengths, address legality and the 4 KiB rule. Assertions check payload stability on all five channels.
+The manager drives byte, halfword and word transfers in FIXED, INCR and WRAP bursts with 4-bit IDs. It can send two requests together using `axi_item.second`. The monitor pairs AW and W in issue order, matches B and R by ID and checks burst lengths, address legality and the 4 KiB rule. Assertions check payload stability on all five channels.
 
 The active [slave agent](vip/axi_slave.svh) models sparse memory, applies byte strobes, inserts stalls and can return a younger request ahead of an older request with a different ID. It preserves order within an ID. The paired test uses disjoint locations so the completion-based scoreboard has an unambiguous reference.
 
-The supported range is 1–16 beats, with WRAP lengths limited to 2, 4, 8 and 16. Apply reset at startup. Narrow and unaligned transfers, exclusive accesses, user sidebands, mid-burst reset and programmable error responses in the reusable slave are outside this profile.
+| Burst | Beats | Start address |
+|---|---|---|
+| FIXED | 1–16 | Transfer-size aligned |
+| INCR | 1–256 | Aligned or unaligned |
+| WRAP | 2, 4, 8, 16 | Transfer-size aligned |
+
+An unaligned INCR uses the remaining lanes of the first transfer, then advances on size-aligned boundaries. No burst may cross 4 KiB. The profile uses startup reset, up to two outstanding requests in the same direction and ordinary memory accesses. Exclusive transfers, user sidebands and mid-burst reset are outside the current scope.
 
 ```mermaid
 flowchart TD
@@ -27,7 +35,7 @@ flowchart TD
 Use Linux with Python 3.12, a C++ compiler, GNU Make and Git. Run these commands from the repository root in a Python virtual environment.
 
 ```bash
-python -m pip install verilator==5.48.0
+python -m pip install verilator==5.48.0 z3-solver
 git clone https://github.com/accellera-official/uvm-core.git
 git -C uvm-core checkout 78c06547a2a0a29b3dc9dcafae62b75b2ff61544
 git clone https://github.com/Nitishkumar-eng/AXI4-Based-Multi-Channel-DMA-Controller.git pravaha
@@ -47,9 +55,37 @@ The normal run requires four writes, four reads, 22 checked words and zero error
 
 ## Burst and integration tests
 
-The [extended regression](example/regression.svh) runs three seeds (17, 101 and 2027). Each seed issues eight directed round trips, 32 randomized legal round trips and two pairs of writes and reads, for 44 writes and 44 reads. Explicit functional coverage counters cross direction, burst kind and length group (1, 2–15, 16). Single-beat WRAP is excluded in each direction, leaving 16 legal bins. Each seed must hit every bin and demonstrate both B and R reordering. These are functional bins for this test plan.
+The [burst sequence](example/regression.svh) randomizes [transaction fields](vip/axi_pkg.sv) with SystemVerilog constraints and Z3. Each seed (17, 101 and 2027) runs 32 randomized round trips plus directed cases, totaling 80 writes and 64 reads. The directed tests sweep zero through full byte masks, force different-ID and same-ID pairs, and end a 256-beat INCR exactly at a page boundary.
+
+| Monitor observation | Regression requirement |
+|---|---|
+| Direction × burst × length | 18 legal bins per seed |
+| WSTRB and IDs | All 16 masks and all 16 IDs in each direction |
+| Outstanding traffic | Depths 1 and 2, both reads and writes |
+| Backpressure | Both a stall and an acceptance on AW, W, B, AR and R |
+| Responses | OKAY on both channels, SLVERR on B and DECERR on R in isolated tests |
+
+See the [requirements-to-tests matrix](docs/verification-plan.md) for the bin definitions and pass criteria.
 
 The DMA test connects an independent monitor and the slave agent to a pinned revision of [Pravaha](https://github.com/Nitishkumar-eng/AXI4-Based-Multi-Channel-DMA-Controller). Two channels copy 44 and 68 bytes. The first starts at 0xFF8 and crosses a page boundary. The scoreboard checks source reads and the test compares every destination word with its original pattern.
+
+## Outstanding transactions
+
+Each cell shows a rising-edge sample from seed 17. The green band spans the cycles with two requests outstanding after sampling. A response completes on a VALID/READY handshake. These examples use one beat per request.
+
+### Read completion
+
+AR accepts ID 3 and then ID 9 on consecutive cycles. The monitor uses RID to match the first returning word to the younger request at cycle 2. The older request completes at cycle 8.
+
+![Read address handshakes at cycles 0 and 1 followed by completions in reverse ID order](docs/waveforms/reads.svg)
+
+### Write completion
+
+The two write addresses arrive at cycles 0 and 3. W transfers remain in issue order. The slave holds BVALID while BREADY is low, then the manager accepts BID 9 at cycle 7 and BID 3 at cycle 14.
+
+![Write requests reach depth two before B responses complete in reverse order](docs/waveforms/writes.svg)
+
+Run `python3 example/render_waveforms.py` after `bash run.sh` to render the current seed-17 log. To reproduce the published figures directly, use `python3 example/render_waveforms.py docs/waveforms/seed17.txt`. The renderer checks ID order, overlap and sample continuity.
 
 ## Checker validation
 

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 392" width="1100" height="392">
+<title>Outstanding reads and reversed R responses</title>
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<g font-family="sans-serif" fill="#142d46">
+<text x="20.0" y="31" fill="#142d46" font-size="23" text-anchor="start">Outstanding reads and reversed R responses</text>
+<text x="20.0" y="57" fill="#142d46" font-size="15" text-anchor="start">Seed 17  /  rising edges  /  cycle 0 corresponds to simulation sample 3577</text>
+<text x="20.0" y="90" fill="#142d46" font-size="15" text-anchor="start">Relative cycle</text>
+<path d="M155.0 100 V287" stroke="#cedae3"/>
+<text x="205.6" y="90" fill="#142d46" font-size="14" text-anchor="middle">0</text>
+<text x="205.6" y="276" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<rect x="256.1111111111111" y="100" width="101.11111111111111" height="188" fill="#d9f4ef"/>
+<path d="M256.1111111111111 100 V287" stroke="#cedae3"/>
+<text x="306.7" y="90" fill="#142d46" font-size="14" text-anchor="middle">1</text>
+<text x="306.7" y="276" fill="#142d46" font-size="16" text-anchor="middle">2</text>
+<path d="M357.22222222222223 100 V287" stroke="#cedae3"/>
+<text x="407.8" y="90" fill="#142d46" font-size="14" text-anchor="middle">2</text>
+<text x="407.8" y="276" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M458.33333333333337 100 V287" stroke="#cedae3"/>
+<text x="508.9" y="90" fill="#142d46" font-size="14" text-anchor="middle">3</text>
+<text x="508.9" y="276" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M559.4444444444445 100 V287" stroke="#cedae3"/>
+<text x="610.0" y="90" fill="#142d46" font-size="14" text-anchor="middle">4</text>
+<text x="610.0" y="276" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M660.5555555555555 100 V287" stroke="#cedae3"/>
+<text x="711.1" y="90" fill="#142d46" font-size="14" text-anchor="middle">5</text>
+<text x="711.1" y="276" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M761.6666666666667 100 V287" stroke="#cedae3"/>
+<text x="812.2" y="90" fill="#142d46" font-size="14" text-anchor="middle">6</text>
+<text x="812.2" y="276" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M862.7777777777778 100 V287" stroke="#cedae3"/>
+<text x="913.3" y="90" fill="#142d46" font-size="14" text-anchor="middle">7</text>
+<text x="913.3" y="276" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M963.8888888888889 100 V287" stroke="#cedae3"/>
+<text x="1014.4" y="90" fill="#142d46" font-size="14" text-anchor="middle">8</text>
+<text x="1014.4" y="276" fill="#142d46" font-size="16" text-anchor="middle">0</text>
+<text x="20.0" y="276" fill="#142d46" font-size="15" text-anchor="start">Depth after edge</text>
+<text x="20.0" y="125" fill="#075d87" font-size="15" text-anchor="start">ARVALID</text>
+<path d="M155 111H256.1111111111111 V111H357.22222222222223 V128H458.33333333333337 V128H559.4444444444445 V128H660.5555555555555 V128H761.6666666666667 V128H862.7777777777778 V128H963.8888888888889 V128H1065.0" fill="none" stroke="#075d87" stroke-width="2.4"/>
+<text x="20.0" y="159" fill="#075d87" font-size="15" text-anchor="start">ARREADY</text>
+<path d="M155 145H256.1111111111111 V145H357.22222222222223 V145H458.33333333333337 V162H559.4444444444445 V145H660.5555555555555 V145H761.6666666666667 V145H862.7777777777778 V162H963.8888888888889 V145H1065.0" fill="none" stroke="#075d87" stroke-width="2.4"/>
+<text x="20.0" y="193" fill="#81419c" font-size="15" text-anchor="start">RVALID</text>
+<path d="M155 196H256.1111111111111 V196H357.22222222222223 V179H458.33333333333337 V196H559.4444444444445 V196H660.5555555555555 V196H761.6666666666667 V196H862.7777777777778 V196H963.8888888888889 V179H1065.0" fill="none" stroke="#81419c" stroke-width="2.4"/>
+<text x="20.0" y="227" fill="#81419c" font-size="15" text-anchor="start">RREADY</text>
+<path d="M155 213H256.1111111111111 V213H357.22222222222223 V213H458.33333333333337 V230H559.4444444444445 V213H660.5555555555555 V213H761.6666666666667 V213H862.7777777777778 V213H963.8888888888889 V213H1065.0" fill="none" stroke="#81419c" stroke-width="2.4"/>
+<text x="20.0" y="314" fill="#142d46" font-size="16" text-anchor="start">AR accepted</text>
+<text x="155.0" y="314" fill="#142d46" font-size="16" text-anchor="start">cycle 0   ID 3     /     cycle 1   ID 9</text>
+<text x="20.0" y="339" fill="#142d46" font-size="16" text-anchor="start">R accepted</text>
+<text x="155.0" y="339" fill="#142d46" font-size="16" text-anchor="start">cycle 2   ID 9     /     cycle 8   ID 3</text>
+<text x="20.0" y="371" fill="#00685f" font-size="16" text-anchor="start">Green shows two requests outstanding. ID 9 completes before the older ID 3.</text>
+</g></svg>

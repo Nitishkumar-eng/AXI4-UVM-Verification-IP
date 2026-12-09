@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 460" width="1100" height="460">
+<title>Outstanding writes and reversed B responses</title>
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<g font-family="sans-serif" fill="#142d46">
+<text x="20.0" y="31" fill="#142d46" font-size="23" text-anchor="start">Outstanding writes and reversed B responses</text>
+<text x="20.0" y="57" fill="#142d46" font-size="15" text-anchor="start">Seed 17  /  rising edges  /  cycle 0 corresponds to simulation sample 3560</text>
+<text x="20.0" y="90" fill="#142d46" font-size="15" text-anchor="start">Relative cycle</text>
+<path d="M155.0 100 V355" stroke="#cedae3"/>
+<text x="185.3" y="90" fill="#142d46" font-size="14" text-anchor="middle">0</text>
+<text x="185.3" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M215.66666666666666 100 V355" stroke="#cedae3"/>
+<text x="246.0" y="90" fill="#142d46" font-size="14" text-anchor="middle">1</text>
+<text x="246.0" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M276.3333333333333 100 V355" stroke="#cedae3"/>
+<text x="306.7" y="90" fill="#142d46" font-size="14" text-anchor="middle">2</text>
+<text x="306.7" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<rect x="337.0" y="100" width="60.666666666666664" height="256" fill="#d9f4ef"/>
+<path d="M337.0 100 V355" stroke="#cedae3"/>
+<text x="367.3" y="90" fill="#142d46" font-size="14" text-anchor="middle">3</text>
+<text x="367.3" y="344" fill="#142d46" font-size="16" text-anchor="middle">2</text>
+<rect x="397.66666666666663" y="100" width="60.666666666666664" height="256" fill="#d9f4ef"/>
+<path d="M397.66666666666663 100 V355" stroke="#cedae3"/>
+<text x="428.0" y="90" fill="#142d46" font-size="14" text-anchor="middle">4</text>
+<text x="428.0" y="344" fill="#142d46" font-size="16" text-anchor="middle">2</text>
+<rect x="458.3333333333333" y="100" width="60.666666666666664" height="256" fill="#d9f4ef"/>
+<path d="M458.3333333333333 100 V355" stroke="#cedae3"/>
+<text x="488.7" y="90" fill="#142d46" font-size="14" text-anchor="middle">5</text>
+<text x="488.7" y="344" fill="#142d46" font-size="16" text-anchor="middle">2</text>
+<rect x="519.0" y="100" width="60.666666666666664" height="256" fill="#d9f4ef"/>
+<path d="M519.0 100 V355" stroke="#cedae3"/>
+<text x="549.3" y="90" fill="#142d46" font-size="14" text-anchor="middle">6</text>
+<text x="549.3" y="344" fill="#142d46" font-size="16" text-anchor="middle">2</text>
+<path d="M579.6666666666666 100 V355" stroke="#cedae3"/>
+<text x="610.0" y="90" fill="#142d46" font-size="14" text-anchor="middle">7</text>
+<text x="610.0" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M640.3333333333333 100 V355" stroke="#cedae3"/>
+<text x="670.7" y="90" fill="#142d46" font-size="14" text-anchor="middle">8</text>
+<text x="670.7" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M701.0 100 V355" stroke="#cedae3"/>
+<text x="731.3" y="90" fill="#142d46" font-size="14" text-anchor="middle">9</text>
+<text x="731.3" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M761.6666666666666 100 V355" stroke="#cedae3"/>
+<text x="792.0" y="90" fill="#142d46" font-size="14" text-anchor="middle">10</text>
+<text x="792.0" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M822.3333333333333 100 V355" stroke="#cedae3"/>
+<text x="852.7" y="90" fill="#142d46" font-size="14" text-anchor="middle">11</text>
+<text x="852.7" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M883.0 100 V355" stroke="#cedae3"/>
+<text x="913.3" y="90" fill="#142d46" font-size="14" text-anchor="middle">12</text>
+<text x="913.3" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M943.6666666666666 100 V355" stroke="#cedae3"/>
+<text x="974.0" y="90" fill="#142d46" font-size="14" text-anchor="middle">13</text>
+<text x="974.0" y="344" fill="#142d46" font-size="16" text-anchor="middle">1</text>
+<path d="M1004.3333333333333 100 V355" stroke="#cedae3"/>
+<text x="1034.7" y="90" fill="#142d46" font-size="14" text-anchor="middle">14</text>
+<text x="1034.7" y="344" fill="#142d46" font-size="16" text-anchor="middle">0</text>
+<text x="20.0" y="344" fill="#142d46" font-size="15" text-anchor="start">Depth after edge</text>
+<text x="20.0" y="125" fill="#075d87" font-size="15" text-anchor="start">AWVALID</text>
+<path d="M155 111H215.66666666666666 V128H276.3333333333333 V111H337.0 V111H397.66666666666663 V128H458.3333333333333 V128H519.0 V128H579.6666666666666 V128H640.3333333333333 V128H701.0 V128H761.6666666666666 V128H822.3333333333333 V128H883.0 V128H943.6666666666666 V128H1004.3333333333333 V128H1065.0" fill="none" stroke="#075d87" stroke-width="2.4"/>
+<text x="20.0" y="159" fill="#075d87" font-size="15" text-anchor="start">AWREADY</text>
+<path d="M155 145H215.66666666666666 V145H276.3333333333333 V162H337.0 V145H397.66666666666663 V145H458.3333333333333 V162H519.0 V145H579.6666666666666 V145H640.3333333333333 V162H701.0 V145H761.6666666666666 V145H822.3333333333333 V162H883.0 V145H943.6666666666666 V145H1004.3333333333333 V162H1065.0" fill="none" stroke="#075d87" stroke-width="2.4"/>
+<text x="20.0" y="193" fill="#075d87" font-size="15" text-anchor="start">WVALID</text>
+<path d="M155 179H215.66666666666666 V179H276.3333333333333 V179H337.0 V179H397.66666666666663 V179H458.3333333333333 V179H519.0 V196H579.6666666666666 V196H640.3333333333333 V196H701.0 V196H761.6666666666666 V196H822.3333333333333 V196H883.0 V196H943.6666666666666 V196H1004.3333333333333 V196H1065.0" fill="none" stroke="#075d87" stroke-width="2.4"/>
+<text x="20.0" y="227" fill="#075d87" font-size="15" text-anchor="start">WREADY</text>
+<path d="M155 230H215.66666666666666 V213H276.3333333333333 V230H337.0 V230H397.66666666666663 V230H458.3333333333333 V213H519.0 V230H579.6666666666666 V230H640.3333333333333 V230H701.0 V230H761.6666666666666 V230H822.3333333333333 V230H883.0 V230H943.6666666666666 V230H1004.3333333333333 V230H1065.0" fill="none" stroke="#075d87" stroke-width="2.4"/>
+<text x="20.0" y="261" fill="#81419c" font-size="15" text-anchor="start">BVALID</text>
+<path d="M155 264H215.66666666666666 V264H276.3333333333333 V264H337.0 V264H397.66666666666663 V264H458.3333333333333 V264H519.0 V247H579.6666666666666 V247H640.3333333333333 V264H701.0 V264H761.6666666666666 V264H822.3333333333333 V264H883.0 V264H943.6666666666666 V247H1004.3333333333333 V247H1065.0" fill="none" stroke="#81419c" stroke-width="2.4"/>
+<text x="20.0" y="295" fill="#81419c" font-size="15" text-anchor="start">BREADY</text>
+<path d="M155 298H215.66666666666666 V298H276.3333333333333 V298H337.0 V298H397.66666666666663 V298H458.3333333333333 V298H519.0 V298H579.6666666666666 V281H640.3333333333333 V298H701.0 V298H761.6666666666666 V298H822.3333333333333 V298H883.0 V298H943.6666666666666 V298H1004.3333333333333 V281H1065.0" fill="none" stroke="#81419c" stroke-width="2.4"/>
+<text x="20.0" y="382" fill="#142d46" font-size="16" text-anchor="start">AW accepted</text>
+<text x="155.0" y="382" fill="#142d46" font-size="16" text-anchor="start">cycle 0   ID 3     /     cycle 3   ID 9</text>
+<text x="20.0" y="407" fill="#142d46" font-size="16" text-anchor="start">B accepted</text>
+<text x="155.0" y="407" fill="#142d46" font-size="16" text-anchor="start">cycle 7   ID 9     /     cycle 14   ID 3</text>
+<text x="20.0" y="439" fill="#00685f" font-size="16" text-anchor="start">Green shows two requests outstanding. ID 9 completes before the older ID 3.</text>
+</g></svg>
