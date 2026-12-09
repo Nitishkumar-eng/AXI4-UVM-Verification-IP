@@ -1,0 +1,25 @@
+name: AXI4 VIP regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  uvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install verilator==5.48.0
+      - uses: actions/checkout@v4
+        with:
+          repository: accellera-official/uvm-core
+          ref: 78c06547a2a0a29b3dc9dcafae62b75b2ff61544
+          path: uvm-core
+      - run: bash run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation-logs
+          path: build/*.log
