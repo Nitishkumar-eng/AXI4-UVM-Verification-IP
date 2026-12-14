@@ -6,6 +6,14 @@ Reusable SystemVerilog UVM agents for driving and monitoring a 32-bit AXI4 bus. 
 
 [Verification plan](docs/verification-plan.md) · [Annotated waveforms](#outstanding-transactions) · [Verified regression](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/runs/48289663522)
 
+[Verification plan](docs/verification-plan.md) · [Supported profile](#supported-profile) · [Checker validation](#checker-validation) · [CI](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions) · [Releases](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/releases) · [MIT](LICENSE)
+
+| Verification | Details |
+|---|---|
+| [Run locally](#run-the-regression) | `bash run.sh` after setup |
+| Regression | 432 constrained-random transactions, 18 targeted cross bins, seven protocol faults and 22 data corruptions. |
+| Scope | The agent targets the AXI4 memory-mapped transaction types listed below. |
+
 ## Supported profile
 
 The manager drives byte, halfword and word transfers in FIXED, INCR and WRAP bursts with 4-bit IDs. It can send two requests together using `axi_item.second`. The monitor pairs AW and W in issue order, matches B and R by ID and checks burst lengths, address legality and the 4 KiB rule. Assertions check payload stability on all five channels.
