@@ -1,12 +1,12 @@
 # AXI4 UVM Verification IP
 
-[![AXI4 VIP regression](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/workflows/uvm.yml/badge.svg)](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/workflows/uvm.yml)
+[![CI status](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/workflows/uvm.yml/badge.svg?branch=main)](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/workflows/uvm.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Reusable SystemVerilog UVM agents for driving and monitoring a 32-bit AXI4 bus. The regression checks a RAM, exercises out-of-order responses and connects the slave agent to a two-channel Pravaha DMA configuration.
 
 [Verification plan](docs/verification-plan.md) · [Annotated waveforms](#outstanding-transactions) · [Verified regression](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions/runs/48289663522)
 
-[Verification plan](docs/verification-plan.md) · [Supported profile](#supported-profile) · [Checker validation](#checker-validation) · [CI](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions) · [Releases](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/releases) · [MIT](LICENSE)
+[Verification plan](docs/verification-plan.md) · [Supported profile](#supported-profile) · [Checker validation](#checker-validation) · [CI](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/actions) · [Releases](https://github.com/Nitishkumar-eng/AXI4-UVM-Verification-IP/releases)
 
 | Verification | Details |
 |---|---|
